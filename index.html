@@ -4588,6 +4588,7 @@
 
                     localStorage.setItem(REG_KEY, 'true');
                     localStorage.setItem(STATE_KEY, JSON.stringify(memberState));
+                    try { history.replaceState(null, '', '?code=' + encodeURIComponent(memberState.code)); } catch (e) {}
                     syncCustomerToPOS(memberState);
                     showProfilePill();
                     updateUI();
@@ -4906,6 +4907,7 @@
 
 
             localStorage.setItem(STATE_KEY, JSON.stringify(memberState));
+            try { history.replaceState(null, '', '?code=' + encodeURIComponent(memberState.code)); } catch (e) {}
 
 
 
@@ -7285,6 +7287,36 @@
 
 
 
+
+            // iPhone Safari -> Home Screen automatic member sync via ?code=
+            (async function() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const urlCode = (params.get('code') || '').trim().toUpperCase();
+                    if (urlCode && localStorage.getItem(REG_KEY) !== 'true') {
+                        const res = await fetch('https://extendsclass.com/api/json-storage/bin/eccaade?_t=' + Date.now(), { cache: 'no-store' });
+                        const txt = await res.text();
+                        const cache = JSON.parse(txt.replace(/<!doctype[\s\S]*$/i, '').trim());
+                        window.cloudMemberCache = cache;
+                        const found = cache[urlCode];
+                        if (found && found.code) {
+                            memberState.code = found.code;
+                            memberState.name = found.name || 'Member';
+                            memberState.email = found.email || '';
+                            memberState.balance = (found.balance !== undefined) ? found.balance : 0.00;
+                            memberState.transactions = [];
+                            localStorage.setItem(REG_KEY, 'true');
+                            localStorage.setItem(STATE_KEY, JSON.stringify(memberState));
+                            showProfilePill();
+                            updateUI();
+                            const sm = document.getElementById('signupModal');
+                            if (sm) sm.style.display = 'none';
+                        }
+                    } else if (memberState && memberState.code && !urlCode) {
+                        history.replaceState(null, '', '?code=' + encodeURIComponent(memberState.code));
+                    }
+                } catch (e) {}
+            })();
 
             // Service worker registration
 
