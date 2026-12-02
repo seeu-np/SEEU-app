@@ -1,8 +1,9 @@
-const CACHE_NAME = 'seeu-plus-cache-v15';
+const CACHE_NAME = 'seeu-plus-cache-v18';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo-header.png',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'
